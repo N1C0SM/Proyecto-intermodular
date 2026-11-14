@@ -19,13 +19,14 @@
     <link rel="stylesheet" href="css/common.css">
     <link rel="stylesheet" href="css/assets.css">
 
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="favicon.ico">
 </head>
 
 <body>
 
 <!-- SIDEBAR -->
 <?php include_once __DIR__ . "/../components/sidebar.php"?>
+
 
 
 
