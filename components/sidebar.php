@@ -1,6 +1,22 @@
 <?php
 $currentScript = basename($_SERVER['PHP_SELF'] ?? '');
 $activePage = $activePage ?? $currentScript;
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$currentUser = $_SESSION['user'] ?? [
+    'id' => 1,
+    'name' => 'Nicolás San Marcos',
+    'email' => 'admin@vulnfollowup.com',
+    'role' => 'admin',
+    'role_label' => 'Administrador',
+    'avatar' => 'NS',
+    'color' => 'purple'
+];
+
+$userRole = $currentUser['role'] ?? 'admin';
 ?>
 <aside class="sidebar">
 
@@ -90,12 +106,31 @@ $activePage = $activePage ?? $currentScript;
 
     </nav>
 
-    <div class="sidebar-user">
-        <div class="user-avatar">AD</div>
+    <div class="sidebar-user-container">
+        <div class="sidebar-user">
+            <div class="user-avatar <?= htmlspecialchars($currentUser['color'] ?? '') ?>">
+                <?= htmlspecialchars($currentUser['avatar'] ?? 'AD') ?>
+            </div>
 
-        <div class="user-info">
-            <strong>Administrador</strong>
-            <span>VulnFollowUp</span>
+            <div class="user-info">
+                <strong><?= htmlspecialchars($currentUser['name'] ?? 'Administrador') ?></strong>
+                <span class="user-role-badge role-<?= htmlspecialchars($currentUser['role'] ?? 'admin') ?>">
+                    <?= htmlspecialchars($currentUser['role_label'] ?? 'Administrador') ?>
+                </span>
+            </div>
+
+            <a href="logout.php" class="sidebar-logout" title="Cerrar sesión">
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+            </a>
+        </div>
+
+        <div class="role-switcher-banner">
+            <span>Rol: <strong><?= htmlspecialchars(ucfirst($currentUser['role'] ?? 'admin')) ?></strong></span>
+            <a href="login.php" title="Cambiar a otro rol">Cambiar rol ⇄</a>
         </div>
     </div>
 

@@ -29,6 +29,36 @@ class BaseController
     }
 
     /**
+     * Obtiene el usuario autenticado actualmente en sesión.
+     */
+    public static function getAuthUser(): array
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        return $_SESSION["user"] ?? [
+            'id' => 1,
+            'name' => 'Nicolás San Marcos',
+            'email' => 'admin@vulnfollowup.com',
+            'role' => 'admin',
+            'role_label' => 'Administrador',
+            'avatar' => 'NS',
+            'color' => 'purple'
+        ];
+    }
+
+    /**
+     * Comprueba si el usuario tiene uno de los roles autorizados.
+     */
+    protected function hasRole(string ...$roles): bool
+    {
+        $user = self::getAuthUser();
+        $userRole = $user["role"] ?? "viewer";
+        return in_array($userRole, $roles, true);
+    }
+
+    /**
      * Obtiene o genera el token CSRF actual.
      */
     protected function getCsrfToken(): string
