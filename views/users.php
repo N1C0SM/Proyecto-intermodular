@@ -7,6 +7,7 @@
 
 <link rel="stylesheet" href="css/common.css">
 <link rel="stylesheet" href="css/users.css">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 
 <body>

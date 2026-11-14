@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="css/common.css">
     <link rel="stylesheet" href="css/dashboard.css">
 
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 
 <body>
@@ -308,7 +309,7 @@
                                     <tr>
 
                                         <td class="record-id">
-                                            #<?= e($vulnerability["id"]) ?>
+                                            <?= str_starts_with((string)$vulnerability["id"], "CVE") ? "" : "#" ?><?= e($vulnerability["id"]) ?>
                                         </td>
 
                                         <td>
