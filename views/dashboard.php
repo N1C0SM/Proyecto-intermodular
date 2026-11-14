@@ -141,7 +141,7 @@
 
                 <h2>Vulnerabilidades por severidad</h2>
 
-                <?php if (count($severityValues) > 0): ?>
+                <?php if (!empty($severityValues)): ?>
 
                     <div class="donut-layout">
 
@@ -198,7 +198,7 @@
 
                 <h2>Activos por tipo</h2>
 
-                <?php if (count($assetValues) > 0): ?>
+                <?php if (!empty($assetValues)): ?>
 
                     <div class="donut-layout">
 
@@ -289,7 +289,7 @@
 
                         <tbody>
 
-                            <?php if (count($recentVulnerabilities) > 0): ?>
+                            <?php if (!empty($recentVulnerabilities)): ?>
 
                                 <?php foreach ($recentVulnerabilities as $vulnerability): ?>
 
@@ -374,7 +374,7 @@
 
                         <tbody>
 
-                            <?php if (count($recentAssets) > 0): ?>
+                            <?php if (!empty($recentAssets)): ?>
 
                                 <?php foreach ($recentAssets as $asset): ?>
 
