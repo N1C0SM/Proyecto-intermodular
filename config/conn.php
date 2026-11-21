@@ -2,51 +2,26 @@
 
 mysqli_report(MYSQLI_REPORT_OFF);
 
-$host = getenv("DB_HOST") ?: "localhost";
-$username = getenv("DB_USER") ?: "root";
-$password = getenv("DB_PASSWORD") ?: "root";
-$database = getenv("DB_NAME") ?: "VulnFollowUp";
+$config = require __DIR__ . '/config.php';
 
-$conn = null;
+$host = $config['DB_HOST'];
+$username = $config['DB_USER'];
+$password = $config['DB_PASSWORD'];
+$database = $config['DB_NAME'];
 
-$attempts = [
-    function() use ($host, $username, $password, $database) {
-        return @new mysqli($host, $username, $password, $database);
-    },
-    function() use ($username, $password, $database) {
-        $socket = "/Applications/MAMP/tmp/mysql/mysql.sock";
-        if (file_exists($socket)) {
-            return @new mysqli("localhost", $username, $password, $database, 0, $socket);
-        }
-        return null;
-    },
-    function() use ($username, $password, $database) {
-        return @new mysqli("127.0.0.1", $username, $password, $database, 8889);
-    },
-    function() use ($username, $password, $database) {
-        return @new mysqli("127.0.0.1", $username, $password, $database, 3306);
+function connectDatabase() {
+    global $host, $username, $password, $database;
+
+    $conn = new mysqli($host, $username, $password, $database);
+
+    if ($conn->connect_error) {
+        error_log($conn->connect_error);
+        die("Error de conexión con la base de datos.");
     }
-];
 
-foreach ($attempts as $attempt) {
-    try {
-        $candidate = $attempt();
-        if ($candidate instanceof mysqli && !$candidate->connect_error) {
-            $conn = $candidate;
-            $conn->set_charset("utf8mb4");
-            break;
-        }
-    } catch (Throwable $e) {
-        // Continuar con el siguiente intento de conexión
-    }
+    $conn->set_charset("utf8mb4");
+
+    return $conn;
 }
 
-if (!$conn || $conn->connect_error) {
-    error_log("Database connection error: " . ($conn ? $conn->connect_error : "No connection established"));
-    if (!headers_sent()) {
-        http_response_code(500);
-    }
-    exit("No se ha podido conectar con la base de datos.");
-}
-
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+$conn = connectDatabase();

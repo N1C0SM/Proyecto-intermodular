@@ -1,0 +1,27 @@
+# Configuración y credenciales
+config.php
+.env
+.env.*
+!.env.example
+
+# Dependencias
+/vendor/
+/node_modules/
+
+# Archivos temporales
+*.log
+*.tmp
+*.cache
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+
+# Archivos de backup
+*.bak
+*.old
+*.backup
