@@ -25,3 +25,11 @@ Thumbs.db
 *.bak
 *.old
 *.backup
+
+# Build de producción
+/dist/
+
+# Base de datos local (se genera automáticamente)
+/server/data/*.db
+/server/data/*.db-wal
+/server/data/*.db-shm
