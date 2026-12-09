@@ -14,7 +14,7 @@ const ACTION_TONES = {
 };
 const ENTITY_LABELS = {
   VULNERABILIDAD: 'Vulnerabilidad', ACTIVO: 'Activo', PROVEEDOR: 'Proveedor', USUARIO: 'Usuario',
-  CONFIGURACIÓN: 'Configuración', COMENTARIO: 'Comentario',
+  CONFIGURACIÓN: 'Configuración', COMENTARIO: 'Comentario', INFORME: 'Informe',
 };
 
 export default function Audit() {

@@ -12,7 +12,10 @@
     "preview": "vite preview --port 5173",
     "start": "node server/index.js",
     "test:api": "node scripts/api-test.js",
-    "test:concurrency": "node scripts/concurrency-test.js"
+    "test:concurrency": "node scripts/concurrency-test.js",
+    "test:security": "node scripts/security-test.js",
+    "test:all": "npm run test:api && npm run test:concurrency && npm run test:security",
+    "measure:payload": "node scripts/measure-payload.js"
   },
   "dependencies": {
     "express": "^4.21.2",

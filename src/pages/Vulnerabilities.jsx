@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Plus, Search, SlidersHorizontal, RotateCcw, Download, Eye, Pencil, Trash2,
-  MessageSquare, ClipboardCheck, Save, RefreshCw, FileJson,
+  MessageSquare, ClipboardCheck, Save, RefreshCw, FileJson, FileText,
   Bug, Flame, AlertTriangle, Gauge, Info,
 } from 'lucide-react';
 import { api, download } from '../api/client.js';
@@ -206,6 +206,17 @@ export default function Vulnerabilities() {
     }
   };
 
+  const generateHtmlReport = async () => {
+    try {
+      showToast('Generando informe HTML con un proceso externo…', 'info');
+      const generated = await api('/reports/generate', { method: 'POST', body: { format: 'html' } });
+      await download(`/reports/generated/${generated.file}`, generated.file);
+      showToast(`Informe HTML generado (${generated.count} registros).`);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
   return (
     <div className="page">
       <PageHeader
@@ -216,6 +227,7 @@ export default function Vulnerabilities() {
           <>
             <button className="btn btn--ghost" onClick={() => exportReport('csv')}><Download size={16} /> Informe CSV</button>
             <button className="btn btn--ghost" onClick={() => exportReport('json')}><FileJson size={16} /> Informe JSON</button>
+            <button className="btn btn--ghost" onClick={generateHtmlReport}><FileText size={16} /> Informe HTML</button>
             {canWrite && <button className="btn btn--primary" onClick={openCreate}><Plus size={17} /> Nueva vulnerabilidad</button>}
           </>
         }

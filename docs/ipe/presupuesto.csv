@@ -1,0 +1,13 @@
+Partida,Horas,EUR/hora,Total EUR
+Análisis y requisitos,8,30,240
+Backend REST y persistencia,16,30,480
+Cliente React,14,28,392
+Base de datos e importación,6,28,168
+Pruebas,6,25,150
+Documentación,16,25,400
+Gestión y defensa,8,35,280
+Subtotal horas,74,,2110
+Infraestructura (3 meses),,,120
+Dominio y TLS,,,35
+Contingencia 10%,,,227
+Total proyecto,,,2492

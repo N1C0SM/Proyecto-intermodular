@@ -9,6 +9,7 @@ import {
   SEED_USERS,
   SEED_VULNERABILITIES,
 } from './seed-data.js';
+import { hashPassword, isPasswordHash } from './passwords.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(__dirname, 'data');
@@ -143,7 +144,7 @@ function seedIfEmpty() {
       `INSERT INTO users (id, name, email, password, role, avatar, color, active)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     );
-    SEED_USERS.forEach((u) => insertUser.run(u.id, u.name, u.email, u.password, u.role, u.avatar, u.color, u.active));
+    SEED_USERS.forEach((u) => insertUser.run(u.id, u.name, u.email, hashPassword(u.password), u.role, u.avatar, u.color, u.active));
 
     const insertAsset = db.prepare(
       `INSERT INTO assets (id, name, type, owner, environment, status, created_at, updated_at)
@@ -191,6 +192,25 @@ function seedIfEmpty() {
 }
 
 seedIfEmpty();
+
+/**
+ * Migra contraseñas antiguas en texto plano a hashes scrypt con salt.
+ * Se ejecuta al arrancar para no dejar credenciales legibles en la base de datos.
+ */
+function migratePlaintextPasswords() {
+  const rows = db.prepare('SELECT id, password FROM users').all();
+  const update = db.prepare('UPDATE users SET password = ? WHERE id = ?');
+  let migrated = 0;
+  rows.forEach((row) => {
+    if (row.password && !isPasswordHash(row.password)) {
+      update.run(hashPassword(row.password), row.id);
+      migrated += 1;
+    }
+  });
+  if (migrated > 0) console.log(`[seguridad] ${migrated} contraseñas migradas a hash scrypt.`);
+}
+
+migratePlaintextPasswords();
 
 /** Reinicia la base de datos a los datos semilla (útil para pruebas/demo). */
 export function resetDatabase() {

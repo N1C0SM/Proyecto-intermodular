@@ -3,7 +3,7 @@ import { Plus, Search, RotateCcw, Pencil, Trash2, RefreshCw, Save, FileBarChart,
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { PageHeader, StatCard, CriticalityBadge, StatusBadge, EmptyState, Modal, Field, Alert } from '../components/ui.jsx';
+import { PageHeader, StatCard, CriticalityBadge, StatusBadge, Badge, EmptyState, Modal, Field, Alert } from '../components/ui.jsx';
 import { CRITICALITIES, CRITICALITY_LABELS, PROVIDER_STATUSES, PROVIDER_STATUS_LABELS } from '../../shared/constants.js';
 import { errorMessages, formatDate } from '../utils/format.js';
 
@@ -93,6 +93,15 @@ export default function Providers() {
     }
   };
 
+  const openProviderReport = async (provider) => {
+    try {
+      const data = await api(`/providers/${provider.id}/report`);
+      setReport({ providers: [{ ...data, assets: data.assetNames, reviewDate: data.review_date }] });
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
   const summary = {
     total: data.total,
     critical: data.providers.filter((p) => p.criticality === 'CRITICAL').length,
@@ -131,7 +140,7 @@ export default function Providers() {
         </div>
         <div className="table-scroll">
           <table className="table table--providers">
-            <thead><tr><th>Proveedor</th><th>Servicio</th><th>Criticidad</th><th>Activos vinculados</th><th>Pendientes</th><th>Revisión</th><th>Estado</th>{canEdit && <th>Acciones</th>}</tr></thead>
+            <thead><tr><th>Proveedor</th><th>Servicio</th><th>Criticidad</th><th>Activos vinculados</th><th>Pendientes</th><th>Revisión</th><th>Estado</th><th>Informes</th></tr></thead>
             <tbody>
               {loading ? <tr><td colSpan={8} className="table__loading">Cargando proveedores…</td></tr>
                 : data.providers.length === 0 ? <tr><td colSpan={8}><EmptyState message="No hay proveedores que coincidan con los filtros." /></td></tr>
@@ -144,7 +153,7 @@ export default function Providers() {
                       <td><span className={`count-pill ${p.pendingCount ? 'count-pill--alert' : ''}`}>{p.pendingCount}</span>{p.criticalPendingCount > 0 && <small className="cell-sub cell-sub--danger">{p.criticalPendingCount} críticas</small>}</td>
                       <td className={p.overdue ? 'overdue' : ''}>{formatDate(p.review_date)}{p.overdue && <small className="cell-sub cell-sub--danger">Vencida</small>}</td>
                       <td><StatusBadge status={p.status} kind="providerStatus" /></td>
-                      {canEdit && <td><div className="row-actions"><button className="btn btn--icon" title="Editar" onClick={() => openEdit(p)}><Pencil size={16} /></button><button className="btn btn--icon btn--danger" title="Eliminar" onClick={() => remove(p)}><Trash2 size={16} /></button></div></td>}
+                      <td><div className="row-actions"><button className="btn btn--icon" title="Informe del proveedor" onClick={() => openProviderReport(p)}><FileBarChart size={16} /></button>{canEdit && <><button className="btn btn--icon" title="Editar" onClick={() => openEdit(p)}><Pencil size={16} /></button><button className="btn btn--icon btn--danger" title="Eliminar" onClick={() => remove(p)}><Trash2 size={16} /></button></>}</div></td>
                     </tr>
                   ))}
             </tbody>
@@ -196,7 +205,7 @@ export default function Providers() {
         {report && <div className="report-list">
           {report.providers.map((p) => (
             <section key={p.id} className="report-block">
-              <div className="report-block__head"><h3>{p.name}</h3><CriticalityBadge criticality={p.criticality} /><span className="muted">{p.service}</span></div>
+              <div className="report-block__head"><h3>{p.name}</h3><CriticalityBadge criticality={p.criticality} />{p.atRisk && <Badge tone="red">En riesgo</Badge>}<span className="muted">{p.service}</span></div>
               <p className="muted small">Activos: {p.assets || '—'} · Pendientes: {p.pendingCount} ({p.criticalPendingCount} críticas) · Revisión: {formatDate(p.reviewDate)}</p>
               {p.pendingVulnerabilities.length === 0 ? <p className="small">Sin vulnerabilidades pendientes.</p> : (
                 <div className="table-scroll"><table className="table table--compact"><thead><tr><th>ID</th><th>Título</th><th>Severidad</th><th>Puntuación</th><th>Responsable</th></tr></thead><tbody>{p.pendingVulnerabilities.map((v) => <tr key={v.identifier}><td>{v.identifier}</td><td>{v.title}</td><td>{v.severity}</td><td>{v.score.toFixed(1)}</td><td>{v.owner || '—'}</td></tr>)}</tbody></table></div>

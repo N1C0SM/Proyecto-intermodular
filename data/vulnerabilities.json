@@ -1,0 +1,466 @@
+[
+  {
+    "id": 1,
+    "identifier": "CVE-2026-1001",
+    "title": "Ejecución remota de código en el gateway de pagos",
+    "description": "Una petición malformada al endpoint de validación permite ejecutar código arbitrario en el servidor.",
+    "type": "Ejecución remota de código",
+    "source": "NVD",
+    "published_date": "2026-01-12",
+    "cvss_version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 9.8,
+    "severity": "CRITICA",
+    "status": "ABIERTA",
+    "owner": "Carlos Rodríguez",
+    "due_date": "2026-02-20",
+    "assetIds": [
+      1,
+      7
+    ]
+  },
+  {
+    "id": 2,
+    "identifier": "CVE-2026-1002",
+    "title": "Escalada de privilegios en el servidor de aplicaciones",
+    "description": "Un usuario autenticado puede elevar sus permisos mediante un token manipulado.",
+    "type": "Escalada de privilegios",
+    "source": "NVD",
+    "published_date": "2026-01-18",
+    "cvss_version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 8.8,
+    "severity": "ALTA",
+    "status": "PENDIENTE_DE_REMEDIACION",
+    "owner": "Carlos Rodríguez",
+    "due_date": "2026-02-28",
+    "assetIds": [
+      2
+    ]
+  },
+  {
+    "id": 3,
+    "identifier": "CVE-2026-1003",
+    "title": "Inyección SQL en el portal de clientes",
+    "description": "Los filtros de búsqueda no sanitizan la entrada y permiten consultar datos de otros clientes.",
+    "type": "Inyección SQL",
+    "source": "NVD",
+    "published_date": "2026-02-02",
+    "cvss_version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 9.1,
+    "severity": "CRITICA",
+    "status": "ABIERTA",
+    "owner": "María García",
+    "due_date": "2026-03-10",
+    "assetIds": [
+      4,
+      3
+    ]
+  },
+  {
+    "id": 4,
+    "identifier": "CVE-2026-1004",
+    "title": "Exposición de credenciales en logs de la API",
+    "description": "Los registros de la API incluyen cabeceras de autorización en texto plano.",
+    "type": "Exposición de información",
+    "source": "INCIDENTE-INTERNO-014",
+    "published_date": "2026-02-09",
+    "cvss_version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+    "score": 7.5,
+    "severity": "ALTA",
+    "status": "PENDIENTE_DE_REMEDIACION",
+    "owner": "Nicolás San Marcos",
+    "due_date": "2026-03-01",
+    "assetIds": [
+      1,
+      7
+    ]
+  },
+  {
+    "id": 5,
+    "identifier": "CVE-2026-1005",
+    "title": "Denegación de servicio en el servidor Linux",
+    "description": "Un flood de conexiones agota el pool de hilos del servicio SSH.",
+    "type": "Denegación de servicio",
+    "source": "NVD",
+    "published_date": "2026-02-14",
+    "cvss_version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+    "score": 7.5,
+    "severity": "ALTA",
+    "status": "RESUELTA",
+    "owner": "Javier López",
+    "due_date": "2026-03-15",
+    "assetIds": [
+      5
+    ]
+  },
+  {
+    "id": 6,
+    "identifier": "CVE-2026-1006",
+    "title": "Cross-site scripting almacenado en comentarios",
+    "description": "Un atacante puede almacenar scripts en los comentarios del portal y ejecutarlos en otros navegadores.",
+    "type": "XSS",
+    "source": "NVD",
+    "published_date": "2026-02-21",
+    "cvss_version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/S:U/C:L/I:L/A:N",
+    "score": 6.1,
+    "severity": "MEDIA",
+    "status": "ABIERTA",
+    "owner": "María García",
+    "due_date": "2026-04-01",
+    "assetIds": [
+      4
+    ]
+  },
+  {
+    "id": 7,
+    "identifier": "CVE-2026-1007",
+    "title": "Configuración insegura del almacenamiento de documentos",
+    "description": "El bucket permite lista pública de objetos sin autenticación.",
+    "type": "Configuración insegura",
+    "source": "NVD",
+    "published_date": "2026-03-03",
+    "cvss_version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+    "score": 7.5,
+    "severity": "ALTA",
+    "status": "CERRADA",
+    "owner": "Ana Fernández",
+    "due_date": "2026-03-20",
+    "assetIds": [
+      6
+    ]
+  },
+  {
+    "id": 8,
+    "identifier": "CVE-2026-1008",
+    "title": "Verificación de integridad insuficiente en actualizaciones",
+    "description": "El proceso de actualización no verifica la firma de los paquetes descargados.",
+    "type": "Integridad insuficiente",
+    "source": "NVD",
+    "published_date": "2026-03-07",
+    "cvss_version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/S:U/C:N/I:H/A:N",
+    "score": 8.1,
+    "severity": "ALTA",
+    "status": "PENDIENTE_DE_REMEDIACION",
+    "owner": "Javier López",
+    "due_date": "2026-04-15",
+    "assetIds": [
+      2,
+      5
+    ]
+  },
+  {
+    "id": 9,
+    "identifier": "CVE-2026-1009",
+    "title": "Token de sesión con caducidad excesiva",
+    "description": "Los tokens de sesión permanecen válidos durante 30 días sin renovación.",
+    "type": "Gestión de sesiones",
+    "source": "INCIDENTE-INTERNO-021",
+    "published_date": "2026-03-12",
+    "cvss_version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+    "score": 5.4,
+    "severity": "MEDIA",
+    "status": "ABIERTA",
+    "owner": "María García",
+    "due_date": "2026-05-01",
+    "assetIds": [
+      4
+    ]
+  },
+  {
+    "id": 10,
+    "identifier": "CVE-2026-1010",
+    "title": "Falta de cifrado en transmisiones internas",
+    "description": "La comunicación entre la API y la base de datos viaja sin TLS en el entorno de pruebas.",
+    "type": "Cifrado insuficiente",
+    "source": "NVD",
+    "published_date": "2026-03-19",
+    "cvss_version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+    "score": 7.5,
+    "severity": "ALTA",
+    "status": "RESUELTA",
+    "owner": "Laura Martínez",
+    "due_date": "2026-04-10",
+    "assetIds": [
+      3,
+      8
+    ]
+  },
+  {
+    "id": 11,
+    "identifier": "CVE-2026-1011",
+    "title": "Deserialización insegura en el servicio de informes",
+    "description": "El generador de informes deserializa objetos procedentes de ficheros subidos.",
+    "type": "Deserialización insegura",
+    "source": "NVD",
+    "published_date": "2026-03-25",
+    "cvss_version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 9.4,
+    "severity": "CRITICA",
+    "status": "ABIERTA",
+    "owner": "Carlos Rodríguez",
+    "due_date": "2026-04-05",
+    "assetIds": [
+      2
+    ]
+  },
+  {
+    "id": 12,
+    "identifier": "CVE-2026-1012",
+    "title": "Control de acceso incorrecto en el panel de administración",
+    "description": "Un analista puede acceder a la configuración general sin permisos de administrador.",
+    "type": "Control de acceso",
+    "source": "INCIDENTE-INTERNO-025",
+    "published_date": "2026-04-02",
+    "cvss_version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+    "score": 8.2,
+    "severity": "ALTA",
+    "status": "PENDIENTE_DE_REMEDIACION",
+    "owner": "Nicolás San Marcos",
+    "due_date": "2026-04-30",
+    "assetIds": [
+      4
+    ]
+  },
+  {
+    "id": 13,
+    "identifier": "CVE-2026-1013",
+    "title": "Dependencia vulnerable en la librería de parseo JSON",
+    "description": "La versión instalada permite un consumo excesivo de memoria con documentos anidados.",
+    "type": "Dependencia vulnerable",
+    "source": "NVD",
+    "published_date": "2026-04-08",
+    "cvss_version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+    "score": 5.3,
+    "severity": "MEDIA",
+    "status": "ABIERTA",
+    "owner": "Carlos Rodríguez",
+    "due_date": "2026-05-20",
+    "assetIds": [
+      1,
+      2
+    ]
+  },
+  {
+    "id": 14,
+    "identifier": "CVE-2026-1014",
+    "title": "Divulgación de rutas internas en mensajes de error",
+    "description": "Los errores 500 devuelven trazas con rutas absolutas del servidor.",
+    "type": "Exposición de información",
+    "source": "NVD",
+    "published_date": "2026-04-11",
+    "cvss_version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "score": 4.8,
+    "severity": "MEDIA",
+    "status": "CERRADA",
+    "owner": "Javier López",
+    "due_date": "2026-04-25",
+    "assetIds": [
+      2
+    ]
+  },
+  {
+    "id": 15,
+    "identifier": "CVE-2026-1015",
+    "title": "Subida de ficheros sin validación de tipo en el importador",
+    "description": "El importador acepta ficheros con extensión .json que contienen otros formatos.",
+    "type": "Subida sin restricción",
+    "source": "NVD",
+    "published_date": "2026-04-17",
+    "cvss_version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+    "score": 5.4,
+    "severity": "MEDIA",
+    "status": "PENDIENTE_DE_REMEDIACION",
+    "owner": "Ana Fernández",
+    "due_date": "2026-05-30",
+    "assetIds": [
+      4,
+      8
+    ]
+  },
+  {
+    "id": 16,
+    "identifier": "CVE-2026-1016",
+    "title": "Protección CSRF ausente en el formulario de importación",
+    "description": "La importación JSON no valida el token de sesión, permitiendo cargas no deseadas.",
+    "type": "CSRF",
+    "source": "INCIDENTE-INTERNO-029",
+    "published_date": "2026-04-22",
+    "cvss_version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+    "score": 4.3,
+    "severity": "MEDIA",
+    "status": "RESUELTA",
+    "owner": "Nicolás San Marcos",
+    "due_date": "2026-05-05",
+    "assetIds": [
+      4
+    ]
+  },
+  {
+    "id": 17,
+    "identifier": "CVE-2026-1017",
+    "title": "Política de contraseñas débil en usuarios de demostración",
+    "description": "Las cuentas de prueba usan contraseñas previsibles y no fuerzan el cambio.",
+    "type": "Autenticación débil",
+    "source": "NVD",
+    "published_date": "2026-05-03",
+    "cvss_version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/S:U/C:H/I:N/A:N",
+    "score": 6.5,
+    "severity": "MEDIA",
+    "status": "ABIERTA",
+    "owner": "Nicolás San Marcos",
+    "due_date": "2026-06-01",
+    "assetIds": [
+      4
+    ]
+  },
+  {
+    "id": 18,
+    "identifier": "CVE-2026-1018",
+    "title": "Cabeceras de seguridad HTTP incompletas",
+    "description": "Faltan cabeceras CSP y X-Content-Type-Options en las respuestas del portal.",
+    "type": "Configuración insegura",
+    "source": "NVD",
+    "published_date": "2026-05-09",
+    "cvss_version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+    "score": 5.4,
+    "severity": "MEDIA",
+    "status": "PENDIENTE_DE_REMEDIACION",
+    "owner": "María García",
+    "due_date": "2026-06-15",
+    "assetIds": [
+      4
+    ]
+  },
+  {
+    "id": 19,
+    "identifier": "CVE-2026-1019",
+    "title": "Correlación de identificadores predecibles en la API",
+    "description": "Los identificadores de solicitud son secuenciales y permiten enumerar operaciones.",
+    "type": "Exposición de información",
+    "source": "NVD",
+    "published_date": "2026-05-14",
+    "cvss_version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "score": 3.7,
+    "severity": "BAJA",
+    "status": "CERRADA",
+    "owner": "Carlos Rodríguez",
+    "due_date": "2026-05-28",
+    "assetIds": [
+      1
+    ]
+  },
+  {
+    "id": 20,
+    "identifier": "CVE-2026-1020",
+    "title": "Logs de auditoría sin firma",
+    "description": "Las entradas de auditoría pueden modificarse sin dejar rastro de la alteración.",
+    "type": "Integridad insuficiente",
+    "source": "INCIDENTE-INTERNO-033",
+    "published_date": "2026-05-20",
+    "cvss_version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/S:U/C:N/I:L/A:N",
+    "score": 4,
+    "severity": "MEDIA",
+    "status": "ABIERTA",
+    "owner": "Laura Martínez",
+    "due_date": "2026-06-30",
+    "assetIds": [
+      3
+    ]
+  },
+  {
+    "id": 21,
+    "identifier": "CVE-2026-1021",
+    "title": "Tiempo de espera insuficiente en el gateway de pagos",
+    "description": "Las solicitudes largas bloquean el hilo del gateway durante varios minutos.",
+    "type": "Denegación de servicio",
+    "source": "NVD",
+    "published_date": "2026-05-26",
+    "cvss_version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+    "score": 3.7,
+    "severity": "BAJA",
+    "status": "RESUELTA",
+    "owner": "Nicolás San Marcos",
+    "due_date": "2026-06-10",
+    "assetIds": [
+      7
+    ]
+  },
+  {
+    "id": 22,
+    "identifier": "CVE-2026-1022",
+    "title": "Permisos excesivos en la cuenta de servicio de copias",
+    "description": "La cuenta de copias tiene acceso de escritura sobre producción.",
+    "type": "Control de acceso",
+    "source": "NVD",
+    "published_date": "2026-06-01",
+    "cvss_version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+    "score": 5.4,
+    "severity": "MEDIA",
+    "status": "PENDIENTE_DE_REMEDIACION",
+    "owner": "Laura Martínez",
+    "due_date": "2026-07-01",
+    "assetIds": [
+      3,
+      6
+    ]
+  },
+  {
+    "id": 23,
+    "identifier": "CVE-2026-1023",
+    "title": "Versión obsoleta del servidor web en el entorno de pruebas",
+    "description": "El servidor no recibe parches de seguridad desde hace más de un año.",
+    "type": "Software obsoleto",
+    "source": "NVD",
+    "published_date": "2026-06-06",
+    "cvss_version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "score": 3.1,
+    "severity": "BAJA",
+    "status": "ABIERTA",
+    "owner": "David Sánchez",
+    "due_date": "2026-07-15",
+    "assetIds": [
+      8
+    ]
+  },
+  {
+    "id": 24,
+    "identifier": "CVE-2026-1024",
+    "title": "Mensaje de error informativo sin riesgo técnico",
+    "description": "Una cabecera informativa expone únicamente el nombre del producto.",
+    "type": "Informativo",
+    "source": "INCIDENTE-INTERNO-037",
+    "published_date": "2026-06-10",
+    "cvss_version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+    "score": 0,
+    "severity": "NINGUNA",
+    "status": "CERRADA",
+    "owner": "Elena Torres",
+    "due_date": "2026-06-20",
+    "assetIds": [
+      5
+    ]
+  }
+]

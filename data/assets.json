@@ -1,0 +1,66 @@
+[
+  {
+    "id": 1,
+    "name": "API de pagos",
+    "type": "API",
+    "owner": "Nicolás San Marcos",
+    "environment": "Producción",
+    "status": "ACTIVO"
+  },
+  {
+    "id": 2,
+    "name": "Servidor de aplicaciones",
+    "type": "Servidor",
+    "owner": "Carlos Rodríguez",
+    "environment": "Producción",
+    "status": "ACTIVO"
+  },
+  {
+    "id": 3,
+    "name": "Base de datos principal",
+    "type": "Base de datos",
+    "owner": "Laura Martínez",
+    "environment": "Producción",
+    "status": "ACTIVO"
+  },
+  {
+    "id": 4,
+    "name": "Portal de clientes",
+    "type": "Aplicación web",
+    "owner": "María García",
+    "environment": "Producción",
+    "status": "ACTIVO"
+  },
+  {
+    "id": 5,
+    "name": "Servidor Linux",
+    "type": "Servidor",
+    "owner": "Javier López",
+    "environment": "Preproducción",
+    "status": "ACTIVO"
+  },
+  {
+    "id": 6,
+    "name": "Almacenamiento de documentos",
+    "type": "Almacenamiento",
+    "owner": "Ana Fernández",
+    "environment": "Producción",
+    "status": "ACTIVO"
+  },
+  {
+    "id": 7,
+    "name": "Gateway de pagos",
+    "type": "API",
+    "owner": "Nicolás San Marcos",
+    "environment": "Producción",
+    "status": "PENDIENTE"
+  },
+  {
+    "id": 8,
+    "name": "Entorno de pruebas",
+    "type": "Aplicación web",
+    "owner": "David Sánchez",
+    "environment": "Desarrollo",
+    "status": "INACTIVO"
+  }
+]

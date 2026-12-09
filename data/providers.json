@@ -1,0 +1,78 @@
+[
+  {
+    "id": 1,
+    "name": "CloudNova Iberia",
+    "service": "Infraestructura cloud",
+    "criticality": "CRITICAL",
+    "contract_reference": "CT-2026-011",
+    "review_date": "2026-09-15",
+    "contact_name": "Sara Molina",
+    "contact_email": "sara@cloudnova.example",
+    "status": "ACTIVE",
+    "assetIds": [
+      1,
+      2,
+      3,
+      6
+    ]
+  },
+  {
+    "id": 2,
+    "name": "PaySecure Systems",
+    "service": "Pasarela de pagos",
+    "criticality": "CRITICAL",
+    "contract_reference": "CT-2026-018",
+    "review_date": "2026-12-20",
+    "contact_name": "Andrés Vidal",
+    "contact_email": "andres@paysecure.example",
+    "status": "ACTIVE",
+    "assetIds": [
+      1,
+      7
+    ]
+  },
+  {
+    "id": 3,
+    "name": "DataKeep Solutions",
+    "service": "Copias de seguridad",
+    "criticality": "HIGH",
+    "contract_reference": "CT-2026-004",
+    "review_date": "2026-08-30",
+    "contact_name": "Lucía Ríos",
+    "contact_email": "lucia@datakeep.example",
+    "status": "ACTIVE",
+    "assetIds": [
+      3,
+      6
+    ]
+  },
+  {
+    "id": 4,
+    "name": "WebCraft Studio",
+    "service": "Desarrollo y mantenimiento web",
+    "criticality": "MEDIUM",
+    "contract_reference": "CT-2026-022",
+    "review_date": "2027-03-10",
+    "contact_name": "Pablo Ruiz",
+    "contact_email": "pablo@webcraft.example",
+    "status": "ACTIVE",
+    "assetIds": [
+      4,
+      8
+    ]
+  },
+  {
+    "id": 5,
+    "name": "LinuxOps Support",
+    "service": "Soporte de sistemas",
+    "criticality": "LOW",
+    "contract_reference": "CT-2025-044",
+    "review_date": "2026-05-12",
+    "contact_name": "Marta Gil",
+    "contact_email": "marta@linuxops.example",
+    "status": "INACTIVE",
+    "assetIds": [
+      5
+    ]
+  }
+]

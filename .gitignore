@@ -31,3 +31,6 @@ Thumbs.db
 /server/data/*.db
 /server/data/*.db-wal
 /server/data/*.db-shm
+
+# Informes generados en tiempo de ejecución
+/server/data/reports/

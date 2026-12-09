@@ -42,6 +42,7 @@ const adminToken = async () => {
 async function main() {
   console.log('→ Comprobando conexión con la API…');
   try {
+    await request('/health', { auth: false, expect: 200 });
     await request('/auth/login', { method: 'POST', auth: false, body: { role: 'ADMIN' }, expect: 200 });
   } catch {
     console.error(`No se puede conectar con ${BASE}. Arranca la API con: npm run dev:api`);
@@ -64,6 +65,8 @@ async function main() {
 
   console.log('\n2. Dashboard y datos semilla');
   const dashboard = (await request('/dashboard')).data;
+  const dashboardAlias = (await request('/dashboard/summary', { expect: 200 })).data;
+  check('alias /dashboard/summary devuelve las mismas métricas', dashboardAlias.totals.vulnerabilities === dashboard.totals.vulnerabilities);
   check('24 vulnerabilidades iniciales', dashboard.totals.vulnerabilities === 24, String(dashboard.totals.vulnerabilities));
   check('8 activos iniciales', dashboard.totals.assets === 8, String(dashboard.totals.assets));
   check('5 proveedores iniciales', dashboard.totals.providers === 5, String(dashboard.totals.providers));
@@ -97,7 +100,12 @@ async function main() {
   const detail = (await request(`/vulnerabilities/${createdVuln.id}`)).data;
   check('evidencia de remediación guardada', detail.evidence === 'Ticket QA-123');
   check('comentario guardado', detail.comments.length === 1);
-  const filtered = (await request('/vulnerabilities?severity=CRITICA&status=PENDIENTE_DE_REMEDIACION&assetId=1')).data;
+  await request(`/vulnerabilities/${createdVuln.id}/assessment`, { method: 'POST', expect: 400, body: { recordVersion: detail.version, cvss_version: '4.0', vector: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H', score: 9.1 } });
+  const assessed = (await request(`/vulnerabilities/${createdVuln.id}/assessment`, { method: 'POST', expect: 200, body: { recordVersion: detail.version, cvss_version: '4.0', vector: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/S:U/C:N/I:H/A:N', score: 8.1 } })).data;
+  check('valoración CVSS actualizada', assessed.cvss_version === '4.0' && assessed.score === 8.1);
+  check('severidad recalculada en la valoración', assessed.severity === 'ALTA', assessed.severity);
+  check('versión incrementada tras la valoración', assessed.version === detail.version + 1, String(assessed.version));
+  const filtered = (await request('/vulnerabilities?severity=ALTA&status=PENDIENTE_DE_REMEDIACION&assetId=1')).data;
   check('filtros combinados de vulnerabilidades', filtered.vulnerabilities.some((v) => v.id === createdVuln.id));
   await request(`/vulnerabilities/${createdVuln.id}`, { method: 'DELETE', expect: 200 });
 
@@ -107,6 +115,9 @@ async function main() {
   check('pendientes calculadas', typeof provider.pendingCount === 'number');
   const report = (await request('/reports/providers')).data;
   check('informe por proveedor incluye QA', report.providers.some((p) => p.name === 'Proveedor QA'));
+  const providerReport = (await request(`/providers/${provider.id}/report`, { expect: 200 })).data;
+  check('informe individual del proveedor', providerReport.id === provider.id && Array.isArray(providerReport.pendingVulnerabilities));
+  check('regla de negocio de riesgo evaluada', typeof providerReport.atRisk === 'boolean');
   await request(`/providers/${provider.id}`, { method: 'DELETE', expect: 200 });
 
   console.log('\n6. Importación JSON');
@@ -127,8 +138,13 @@ async function main() {
   check('auditoría registra importaciones', auditData.logs.length >= 2, String(auditData.logs.length));
   const csv = (await request('/reports/vulnerabilities?format=csv')).data;
   check('informe CSV generado', typeof csv === 'string' && csv.includes('Identificador'));
+  const generated = (await request('/reports/generate', { method: 'POST', expect: 200, body: { format: 'csv' } })).data;
+  check('proceso externo genera informe', generated.ok === true && generated.count > 0, JSON.stringify(generated));
+  const generatedFile = await request(`/reports/generated/${generated.file}`, { expect: 200 });
+  check('informe generado descargable', typeof generatedFile.data === 'string' && generatedFile.data.includes('Identificador'));
   const users = (await request('/users')).data;
   check('8 usuarios iniciales', users.users.length === 8, String(users.users.length));
+  check('la API no expone contraseñas', users.users.every((u) => !('password' in u)));
   const user = (await request('/users', { method: 'POST', expect: 201, body: { name: 'Usuario QA', email: 'qa@vulnfollowup.com', password: 'qa123', role: 'VIEWER', active: true } })).data;
   await request(`/users/${user.id}`, { method: 'PUT', expect: 200, body: { ...user, name: 'Usuario QA editado' } });
   await request(`/users/${user.id}`, { method: 'DELETE', expect: 200 });

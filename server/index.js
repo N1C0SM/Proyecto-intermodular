@@ -3,8 +3,11 @@ import multer from 'multer';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { db, audit, now, resetDatabase } from './db.js';
+import { hashPassword, verifyPassword } from './passwords.js';
 import { validateCvss, severityFromScore } from '../shared/cvss.js';
 import {
   ROLES,
@@ -30,6 +33,24 @@ app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
   if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+
+// Compresión gzip de respuestas de texto mayores de 1 KB (mejora de sostenibilidad:
+// menos bytes transferidos y menos tiempo de red para los clientes).
+app.use((req, res, next) => {
+  res.setHeader('Vary', 'Accept-Encoding');
+  if (!String(req.headers['accept-encoding'] ?? '').includes('gzip')) return next();
+  const send = res.send.bind(res);
+  res.send = (body) => {
+    if (typeof body === 'string' && body.length > 1024 && !res.getHeader('Content-Encoding')) {
+      const compressed = zlib.gzipSync(body);
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Content-Length', compressed.length);
+      return send(compressed);
+    }
+    return send(body);
+  };
   next();
 });
 
@@ -208,6 +229,25 @@ function getProviders() {
   });
 }
 
+function getProviderReport(id) {
+  const provider = getProviders().find((p) => p.id === id);
+  if (!provider) return null;
+  const pendingVulnerabilities = db.prepare(
+    `SELECT v.identifier, v.title, v.severity, v.score, v.status, v.owner, v.due_date
+     FROM vulnerabilities v
+     JOIN vulnerability_assets va ON va.vulnerability_id = v.id
+     WHERE va.asset_id IN (SELECT asset_id FROM provider_assets WHERE provider_id = ?)
+       AND v.status IN ('ABIERTA','PENDIENTE_DE_REMEDIACION')
+     ORDER BY v.score DESC, v.id DESC`,
+  ).all(id);
+  return {
+    ...provider,
+    generatedAt: now(),
+    atRisk: (provider.criticality === 'CRITICAL' && provider.criticalPendingCount > 0) || provider.overdue,
+    pendingVulnerabilities,
+  };
+}
+
 function validateAsset(body, isCreate = true) {
   const errors = [];
   const name = text(body.name, 150);
@@ -297,6 +337,14 @@ function validateProvider(body) {
 }
 
 // ---------------------------------------------------------------------------
+// Estado del servicio
+// ---------------------------------------------------------------------------
+
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok', service: 'vulnfollowup-api', version: '1.0.0', timestamp: now() });
+});
+
+// ---------------------------------------------------------------------------
 // Autenticación
 // ---------------------------------------------------------------------------
 
@@ -307,7 +355,7 @@ app.post('/api/auth/login', (req, res) => {
   let user;
   if (email && password) {
     user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
-    if (!user || user.password !== password) return fail(res, 401, 'Correo o contraseña incorrectos.');
+    if (!user || !verifyPassword(password, user.password)) return fail(res, 401, 'Correo o contraseña incorrectos.');
     if (role && role !== user.role) return fail(res, 401, 'El rol seleccionado no corresponde a ese usuario.');
   } else if (role && ROLES.includes(role)) {
     user = db.prepare('SELECT * FROM users WHERE role = ? AND active = 1 ORDER BY id LIMIT 1').get(role);
@@ -375,7 +423,7 @@ app.put('/api/settings', requireAuth('ADMIN'), (req, res) => {
 // Dashboard
 // ---------------------------------------------------------------------------
 
-app.get('/api/dashboard', requireAuth(), (_req, res) => {
+function dashboardSummary(_req, res) {
   const totals = db.prepare(
     `SELECT
        (SELECT COUNT(*) FROM vulnerabilities) AS vulnerabilities,
@@ -414,7 +462,10 @@ app.get('/api/dashboard', requireAuth(), (_req, res) => {
       overdue: Number(providerSummary.overdue ?? 0),
     },
   });
-});
+}
+
+app.get('/api/dashboard', requireAuth(), dashboardSummary);
+app.get('/api/dashboard/summary', requireAuth(), dashboardSummary);
 
 // ---------------------------------------------------------------------------
 // Activos
@@ -567,6 +618,38 @@ app.patch('/api/vulnerabilities/:id/status', requireAuth('ADMIN', 'ANALYST'), (r
   res.json(getVulnerability(id));
 });
 
+app.post('/api/vulnerabilities/:id/assessment', requireAuth('ADMIN', 'ANALYST'), (req, res) => {
+  const id = Number(req.params.id);
+  const current = db.prepare('SELECT * FROM vulnerabilities WHERE id = ?').get(id);
+  if (!current) return fail(res, 404, 'Vulnerabilidad no encontrada.');
+
+  const expectedVersion = Number(req.body.recordVersion ?? req.body.version ?? current.version);
+  if (expectedVersion !== current.version) {
+    return fail(res, 409, 'Otra persona ha actualizado esta vulnerabilidad. Recarga antes de continuar.', {
+      current: getVulnerability(id),
+    });
+  }
+
+  const cvssVersion = text(req.body.cvss_version ?? req.body.cvssVersion, 5);
+  const vector = text(req.body.vector, 300);
+  const score = Number(req.body.score);
+  const cvss = validateCvss(
+    { cvssVersion, vector, score, severity: req.body.severity },
+    { requireSeverity: Boolean(req.body.severity) },
+  );
+  if (!cvss.valid) return fail(res, 400, 'Revisa la valoración CVSS.', { errors: cvss.errors });
+
+  const result = db.prepare(
+    `UPDATE vulnerabilities SET cvss_version = ?, vector = ?, score = ?, severity = ?, version = version + 1,
+      updated_at = datetime('now','localtime') WHERE id = ? AND version = ?`,
+  ).run(cvssVersion, vector, score, cvss.severity, id, expectedVersion);
+  if (!result.changes) {
+    return fail(res, 409, 'La vulnerabilidad ha cambiado mientras se guardaba.', { current: getVulnerability(id) });
+  }
+  audit('UPDATE', 'VULNERABILIDAD', id, `Valoración CVSS actualizada: ${score} (${cvss.severity})`, req.user);
+  res.json(getVulnerability(id));
+});
+
 app.post('/api/vulnerabilities/:id/comments', requireAuth('ADMIN', 'ANALYST'), (req, res) => {
   const id = Number(req.params.id);
   if (!db.prepare('SELECT id FROM vulnerabilities WHERE id = ?').get(id)) return fail(res, 404, 'Vulnerabilidad no encontrada.');
@@ -598,6 +681,12 @@ app.get('/api/providers', requireAuth(), (req, res) => {
     (!search || `${p.name} ${p.service} ${p.contact_name}`.toLowerCase().includes(search))
     && (!req.query.criticality || p.criticality === req.query.criticality));
   res.json({ providers: filtered, total: providers.length });
+});
+
+app.get('/api/providers/:id/report', requireAuth(), (req, res) => {
+  const report = getProviderReport(Number(req.params.id));
+  if (!report) return fail(res, 404, 'Proveedor no encontrado.');
+  res.json(report);
 });
 
 app.post('/api/providers', requireAuth('ADMIN'), (req, res) => {
@@ -672,7 +761,7 @@ app.post('/api/users', requireAuth('ADMIN'), (req, res) => {
   if (!ROLES.includes(role)) return fail(res, 400, 'El rol no es válido.');
   if (db.prepare('SELECT id FROM users WHERE email = ?').get(email)) return fail(res, 409, 'Ya existe un usuario con ese correo.');
   const result = db.prepare('INSERT INTO users (name, email, password, role, avatar, color, active) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .run(name, email, password, role, text(req.body.avatar, 2).toUpperCase() || name.slice(0, 2).toUpperCase(), text(req.body.color, 20) || 'blue', active);
+    .run(name, email, hashPassword(password), role, text(req.body.avatar, 2).toUpperCase() || name.slice(0, 2).toUpperCase(), text(req.body.color, 20) || 'blue', active);
   audit('CREATE', 'USUARIO', Number(result.lastInsertRowid), `Alta de ${name}`, req.user);
   res.status(201).json(publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(Number(result.lastInsertRowid))));
 });
@@ -694,7 +783,7 @@ app.put('/api/users/:id', requireAuth('ADMIN'), (req, res) => {
   const password = String(req.body.password ?? '');
   if (password) {
     db.prepare('UPDATE users SET name = ?, email = ?, role = ?, active = ?, password = ? WHERE id = ?')
-      .run(name, email, role, active, password, id);
+      .run(name, email, role, active, hashPassword(password), id);
   } else {
     db.prepare('UPDATE users SET name = ?, email = ?, role = ?, active = ? WHERE id = ?')
       .run(name, email, role, active, id);
@@ -827,6 +916,9 @@ app.get('/api/audit', requireAuth(), (req, res) => {
 // Informes
 // ---------------------------------------------------------------------------
 
+const REPORTS_DIR = path.join(__dirname, 'data', 'reports');
+const REPORTS_WORKER = path.join(__dirname, 'reports-worker.js');
+
 app.get('/api/reports/vulnerabilities', requireAuth(), (req, res) => {
   const rows = listVulnerabilities({ status: req.query.status ?? 'ABIERTA' });
   const open = req.query.status ? rows : [
@@ -857,6 +949,7 @@ app.get('/api/reports/providers', requireAuth(), (_req, res) => {
     status: p.status,
     reviewDate: p.review_date,
     overdue: p.overdue,
+    atRisk: (p.criticality === 'CRITICAL' && p.criticalPendingCount > 0) || p.overdue,
     assets: p.assetNames,
     vulnerabilityCount: p.vulnerabilityCount,
     pendingCount: p.pendingCount,
@@ -871,6 +964,71 @@ app.get('/api/reports/providers', requireAuth(), (_req, res) => {
     ).all(p.id),
   }));
   res.json({ generatedAt: now(), providers });
+});
+
+/** Genera un informe mediante un proceso hijo (equivalente a ProcessBuilder). */
+app.post('/api/reports/generate', requireAuth('ADMIN', 'ANALYST'), (req, res) => {
+  const format = ['csv', 'html'].includes(req.body.format) ? req.body.format : 'csv';
+  const filename = `informe-${format}-${Date.now()}.${format}`;
+  const output = path.join(REPORTS_DIR, filename);
+  const started = Date.now();
+
+  const child = spawn(process.execPath, [REPORTS_WORKER, format, output], {
+    env: process.env,
+    windowsHide: true,
+  });
+  let stdout = '';
+  let stderr = '';
+  const timer = setTimeout(() => {
+    child.kill();
+    stderr += '\nTiempo de espera agotado (15 s).';
+  }, 15000);
+
+  child.stdout.on('data', (chunk) => { stdout += chunk.toString(); });
+  child.stderr.on('data', (chunk) => { stderr += chunk.toString(); });
+  child.on('error', (error) => {
+    clearTimeout(timer);
+    return fail(res, 500, 'No se pudo lanzar el proceso de informes.', { detail: error.message });
+  });
+  child.on('close', (code) => {
+    clearTimeout(timer);
+    if (code !== 0) {
+      return fail(res, 500, 'El proceso de informes terminó con error.', {
+        detail: stderr.trim() || `Código de salida ${code}`,
+      });
+    }
+    let summary = {};
+    try { summary = JSON.parse(stdout.trim() || '{}'); } catch { /* salida no JSON */ }
+    audit(
+      'CREATE',
+      'INFORME',
+      0,
+      `Informe ${format.toUpperCase()} generado por proceso hijo (${summary.count ?? 0} registros)`,
+      req.user,
+    );
+    res.json({
+      ok: true,
+      format,
+      file: filename,
+      downloadUrl: `/api/reports/generated/${filename}`,
+      count: summary.count ?? 0,
+      bytes: summary.bytes ?? 0,
+      durationMs: Date.now() - started,
+      log: stdout.trim(),
+    });
+  });
+});
+
+app.get('/api/reports/generated/:file', requireAuth(), (req, res) => {
+  const file = path.basename(req.params.file);
+  if (!/^informe-(csv|html)-\d+\.(csv|html)$/.test(file)) {
+    return fail(res, 400, 'Nombre de informe no válido.');
+  }
+  const full = path.join(REPORTS_DIR, file);
+  if (!fs.existsSync(full)) return fail(res, 404, 'El informe no existe o ha caducado.');
+  res.setHeader('Content-Type', file.endsWith('.csv') ? 'text/csv; charset=utf-8' : 'text/html; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${file}"`);
+  res.send(fs.readFileSync(full));
 });
 
 // ---------------------------------------------------------------------------
