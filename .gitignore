@@ -1,11 +1,9 @@
 # Configuración y credenciales
-config.php
 .env
 .env.*
 !.env.example
 
 # Dependencias
-/vendor/
 /node_modules/
 
 # Archivos temporales

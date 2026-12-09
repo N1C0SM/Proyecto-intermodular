@@ -719,7 +719,7 @@ app.delete('/api/users/:id', requireAuth('ADMIN'), (req, res) => {
 // Importación JSON
 // ---------------------------------------------------------------------------
 
-/** Acepta tanto el formato actual como el JSON histórico del proyecto PHP. */
+/** Acepta tanto el formato actual como formatos JSON anteriores. */
 function normalizeImportedItem(raw, index) {
   const item = { ...raw };
   const rawVersion = String(item.version ?? item.cvss_version ?? '').trim();

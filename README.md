@@ -1,13 +1,13 @@
 # VulnFollowUp
 
-Plataforma de gestión y seguimiento de vulnerabilidades, migrada de PHP a una SPA React con API REST Node + SQLite.
+Plataforma de gestión y seguimiento de vulnerabilidades: SPA React con API REST Node + SQLite.
 
 ## Requisitos
 
 - Node.js 22.5 o superior (usa el módulo nativo `node:sqlite`; se ha probado con Node 26).
 - npm.
 
-> No se necesita MAMP, Apache ni MySQL. La información se guarda en `server/data/vulnfollowup.db`.
+> La información se guarda en `server/data/vulnfollowup.db`.
 
 ## Instalación
 
@@ -80,7 +80,4 @@ shared/         Constantes y validación CVSS compartidas entre cliente y servid
 scripts/        Pruebas automáticas de API y concurrencia
 public/         Favicon y JSON de ejemplo para importar
 dist/           Frontend compilado (generado por npm run build)
-legacy-php/     Código PHP original, conservado como referencia histórica
 ```
-
-El código PHP original se movió a `legacy-php/`; la aplicación activa ya no depende de él.
