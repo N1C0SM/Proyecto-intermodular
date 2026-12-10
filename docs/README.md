@@ -4,6 +4,7 @@
 
 | Carpeta / archivo | Módulo | Contenido |
 | --- | --- | --- |
+| [`../AGENTS.md`](../AGENTS.md) | Todos | Contexto de traspaso para personas y asistentes de IA: estado, stack, arranque y decisiones |
 | [`PLAN-INTERMODULAR.md`](PLAN-INTERMODULAR.md) | Todos | Alcance, arquitectura, estado de requisitos y plan de trabajo |
 | [`api/API.md`](api/API.md) | PSP / DI / PMDM | Contrato HTTP completo con ejemplos reales |
 | [`database/ER.md`](database/ER.md) | Acceso a Datos | Modelo entidad-relación, integridad y transacciones |

@@ -96,7 +96,7 @@ dist/           Frontend compilado (generado por npm run build)
 
 ## 8. Documentación
 
-Empieza en [`docs/README.md`](docs/README.md). Destacados:
+Empieza en [`docs/README.md`](docs/README.md). Para un traspaso rápido a otra persona o asistente de IA, lee [`AGENTS.md`](AGENTS.md). Destacados:
 
 - [`docs/api/API.md`](docs/api/API.md) — contrato HTTP con ejemplos.
 - [`docs/database/ER.md`](docs/database/ER.md) — modelo entidad-relación.
